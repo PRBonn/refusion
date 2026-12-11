@@ -104,6 +104,17 @@ find_package(Eigen3 REQUIRED PATHS /usr/local/include/)
 ```
 * Follow the installation guide for Ubuntu 16.04.
 
+### Docker
+
+A Dockerfile is provided to build the library and run a headless example on a sequence of the Bonn RGB-D Dynamic Dataset (an NVIDIA GPU and the NVIDIA Container Toolkit are needed):
+```
+docker build -t refusion:demo .
+docker run --rm --gpus all -v $PWD/data:/data -v $PWD/out:/out refusion:demo
+# other sequence / frame limit:
+docker run --rm --gpus all -v $PWD/data:/data -v $PWD/out:/out refusion:demo rgbd_bonn_crowd3 200
+```
+The sequence is downloaded into `data/` if missing. The estimated trajectory (`result.txt`), the last raycast view and the mesh are written to `out/<sequence>/`, and the ATE against the ground truth is printed at the end. See `docker/REPLICATION_LOG.md` for details.
+
 ## How to use it
 
 The `Tracker` class is the core of the program. Its constructor requires the options for the TSDF representation, the options for the tracker, and the intrinsic parameters of the RGB-D sensor. Use the `AddScan` member function to compute the pose of a scan and add it to the map. To visualize the result, the `GetCurrentPose` member function returns the current pose of the sensor, and the `GenerateRgb` member functions allows to create a virtual RGB image from the model. Furthermore, the `ExtractMesh` member fuction allows to create a mesh from the current model and save it as an obj file.
